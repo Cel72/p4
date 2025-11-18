@@ -1,0 +1,13 @@
+FROM p4-hdfs
+
+RUN apt-get update && apt-get install -y python3-pip curl iproute2 libsnappy-dev
+RUN pip3 install grpcio==1.70.0 grpcio-tools==1.70.0 protobuf==5.29.3 \
+               sqlalchemy mysql-connector-python \
+               pandas==2.2.3 pyarrow==17.0.0 requests==2.31.0 python-snappy --break-system-packages
+
+COPY lender.proto server.py client.py ./
+
+RUN python3 -m grpc_tools.protoc -I=. --python_out=. --grpc_python_out=. lender.proto
+
+CMD export CLASSPATH=`$HADOOP_HOME/bin/hdfs classpath --glob` && \
+    python3 -u server.py
